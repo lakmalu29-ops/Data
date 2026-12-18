@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DataToggleQuick"
+rootProject.name = "GameBooster"
 include(":app")
