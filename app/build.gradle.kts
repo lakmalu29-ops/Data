@@ -5,13 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "com.dilee.gamebooster"
+    namespace = "com.dilee.datatoggle"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.dilee.gamebooster"
+        applicationId = "com.dilee.datatoggle"
         minSdk = 24
         targetSdk = 34
+        // Same pattern as D Board: every GitHub build gets a higher
+        // versionCode, so a newer APK can install over an older one.
         val runNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = runNum + 1
         versionName = "1.$runNum"

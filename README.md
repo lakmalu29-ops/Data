@@ -1,23 +1,33 @@
-# Game Booster
+# Quick Data Toggle
 
-Redmi Note 13 එකේ Free Fire වලට හදපු Android game booster app එකක්.
-Pure black background, white letters.
+Phone එකේ app එකක් tap කරලා, ඒ app එකේ Mobile Data / Wi-Fi / Background
+Data settings page එකට ඉක්මනට යන්න පුළුවන් පොඩි Android app එකක්.
 
-- Live stats: RAM, free RAM, storage, battery, temperature, refresh rate
-- BOOST button: background app වලට kill request, cache clear,
-  highest refresh rate request, sustained performance mode, GameState hint
-- Free Fire එක tap එකෙන් open කරන්න
-- Do Not Disturb on/off, Game Turbo / Display settings shortcuts
-- Ping test, display FPS test
-- Game එකට කලින් checklist එක (save වෙනවා)
-- Free Fire settings + sensitivity
+- Pure black background, white letters
+- Launcher එකෙන් open කරන්න පුළුවන් හැම app එකම පේනවා
+  (Facebook, YouTube වගේ pre-installed system app ත් ඇතුළුව)
+- App icon එකත් එක්ක list එක, search එකක් තියෙනවා
+- නිතර පාවිච්චි කරන app star එකෙන් pin කරන්න පුළුවන් (උඩටම එනවා)
+- All apps / Pinned filter දෙකක් තියෙනවා
+- Xiaomi / HyperOS එකේ MIUI app manager page එක කෙලින්ම open වෙනවා,
+  අනිත් phone වල standard app-info page එක open වෙනවා
 
 ## ඇත්ත limit එක
 
-Normal app එකකට hardware වෙනස් කරන්න, GPU clock වැඩි කරන්න, system
-app එකක් වගේ අනිත් app force-close කරන්න බෑ. මේකෙන් කරන්නේ Android
-එක දෙන උපරිම දේවල් ටික game එකට කලින් එක tap එකෙන් කරන එකයි.
-හොඳම result එකට HyperOS Game Turbo එකේ Free Fire add කරලා
-Performance mode දාන්න.
+Android එකෙන් normal app එකකට වෙන app එකක mobile data කෙලින්ම
+on/off කරන්න දෙන්නේ නෑ (root / system app එකක් නැතුව). මේ app එකෙන්
+කරන්නේ settings හොය හොය යන්නේ නැතුව, එක tap එකෙන් ඒ app එකේ data
+settings page එකට යන එකයි. Toggle එක එතනින් දාන්න ඕන.
 
-Package: `com.dilee.gamebooster`
+## GitHub එකෙන් build කරන විදිය
+
+1. GitHub එකේ අලුත් repo එකක් හදන්න (උදා: `Quick-Data-Toggle`).
+2. මේ zip එක extract කරලා, ඇතුළේ තියෙන ඔක්කොම files/folders
+   (`.github` folder එකත් ඇතුළුව) repo එකේ root එකට upload කරලා commit කරන්න.
+   - නැත්නම්: `.github/workflows/build-apk.yml` එක විතරක් මුලින් repo එකට
+     දාලා, ඊට පස්සේ `Quick_Data_Toggle.zip` එකම root එකට upload කරන්න.
+     Workflow එක zip එක auto extract කරලා build කරනවා.
+3. Actions tab එකේ build එක ඉවර වුණාම, `Quick-Data-Toggle-apk`
+   artefact එක download කරලා APK එක install කරන්න.
+
+Package: `com.dilee.datatoggle`
