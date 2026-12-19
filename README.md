@@ -1,33 +1,12 @@
-# Quick Data Toggle
+# Dileepa Downloader (Android starter project)
 
-Phone එකේ app එකක් tap කරලා, ඒ app එකේ Mobile Data / Wi-Fi / Background
-Data settings page එකට ඉක්මනට යන්න පුළුවන් පොඩි Android app එකක්.
+A VidMate-inspired Android starter app for downloading **direct HTTP/HTTPS media file URLs** that you own or are authorized to download. It uses Android's DownloadManager and saves files to the public Downloads folder.
 
-- Pure black background, white letters
-- Launcher එකෙන් open කරන්න පුළුවන් හැම app එකම පේනවා
-  (Facebook, YouTube වගේ pre-installed system app ත් ඇතුළුව)
-- App icon එකත් එක්ක list එක, search එකක් තියෙනවා
-- නිතර පාවිච්චි කරන app star එකෙන් pin කරන්න පුළුවන් (උඩටම එනවා)
-- All apps / Pinned filter දෙකක් තියෙනවා
-- Xiaomi / HyperOS එකේ MIUI app manager page එක කෙලින්ම open වෙනවා,
-  අනිත් phone වල standard app-info page එක open වෙනවා
+## Build APK
+1. Open this folder in Android Studio (Hedgehog or newer recommended).
+2. Allow Gradle sync and install the Android SDK Platform 35 if prompted.
+3. Select Build > Build Bundle(s) / APK(s) > Build APK(s).
+4. The debug APK will be at `app/build/outputs/apk/debug/app-debug.apk`.
 
-## ඇත්ත limit එක
-
-Android එකෙන් normal app එකකට වෙන app එකක mobile data කෙලින්ම
-on/off කරන්න දෙන්නේ නෑ (root / system app එකක් නැතුව). මේ app එකෙන්
-කරන්නේ settings හොය හොය යන්නේ නැතුව, එක tap එකෙන් ඒ app එකේ data
-settings page එකට යන එකයි. Toggle එක එතනින් දාන්න ඕන.
-
-## GitHub එකෙන් build කරන විදිය
-
-1. GitHub එකේ අලුත් repo එකක් හදන්න (උදා: `Quick-Data-Toggle`).
-2. මේ zip එක extract කරලා, ඇතුළේ තියෙන ඔක්කොම files/folders
-   (`.github` folder එකත් ඇතුළුව) repo එකේ root එකට upload කරලා commit කරන්න.
-   - නැත්නම්: `.github/workflows/build-apk.yml` එක විතරක් මුලින් repo එකට
-     දාලා, ඊට පස්සේ `Quick_Data_Toggle.zip` එකම root එකට upload කරන්න.
-     Workflow එක zip එක auto extract කරලා build කරනවා.
-3. Actions tab එකේ build එක ඉවර වුණාම, `Quick-Data-Toggle-apk`
-   artefact එක download කරලා APK එක install කරන්න.
-
-Package: `com.dilee.datatoggle`
+## Scope
+This app does not parse YouTube/streaming pages, bypass DRM, or extract audio/video from streaming services. The Audio/Video selector is a UI choice; the server must provide a direct downloadable file URL. The file extension and actual media type are determined by the source URL/server.
