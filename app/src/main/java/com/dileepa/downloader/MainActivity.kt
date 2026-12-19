@@ -90,6 +90,17 @@ class MainActivity : Activity() {
             status.text = "Please enter a valid direct http(s) media URL."
             return
         }
+        val host = uri.host!!.lowercase()
+        if (host.contains("youtube.com") || host.contains("youtu.be") || host.contains("music.youtube")) {
+            status.text = "YouTube links cannot be downloaded here. Paste a direct MP4/MP3 file link."
+            return
+        }
+        val path = (uri.path ?: "").lowercase()
+        val mediaExt = listOf(".mp4", ".mp3", ".m4a", ".webm", ".mkv", ".wav", ".ogg", ".mov", ".aac", ".flac")
+        if (mediaExt.none { path.endsWith(it) }) {
+            status.text = "This is not a direct media file link. The link must end with .mp4, .mp3 or similar."
+            return
+        }
         try {
             val isAudio = typeGroup.checkedRadioButtonId != typeGroup.getChildAt(0).id
             val fileName = Uri.decode(uri.lastPathSegment ?: if (isAudio) "audio-file" else "video-file")
