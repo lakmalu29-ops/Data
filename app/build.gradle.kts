@@ -4,30 +4,40 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val runNum = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toIntOrNull() ?: 1
-
 android {
-    namespace = "com.dileepa.downloader"
-    compileSdk = 35
+    namespace = "com.dilee.datatoggle"
+    compileSdk = 34
+
     defaultConfig {
-        applicationId = "com.dileepa.downloader"
-        minSdk = 23
-        targetSdk = 35
+        applicationId = "com.dilee.datatoggle"
+        minSdk = 24
+        targetSdk = 34
+        // Same pattern as D Board: every GitHub build gets a higher
+        // versionCode, so a newer APK can install over an older one.
+        val runNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = runNum + 1
         versionName = "1.$runNum"
     }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+    }
 }
 
 dependencies {
