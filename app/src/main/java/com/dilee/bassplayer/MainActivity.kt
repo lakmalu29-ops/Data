@@ -6,7 +6,9 @@ import android.content.ContentUris
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
+import android.media.AudioManager
 import android.media.MediaPlayer
+import android.view.KeyEvent
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
@@ -68,6 +70,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        volumeControlStream = AudioManager.STREAM_MUSIC
         buildUi()
         val perm = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
             else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -84,6 +87,19 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) loadSongs()
         else statusLabel.text = "Permission නැතුව phone එකේ සින්දු පෙන්නන්න බෑ"
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            val am = getSystemService(AUDIO_SERVICE) as AudioManager
+            am.adjustStreamVolume(
+                AudioManager.STREAM_MUSIC,
+                if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER,
+                AudioManager.FLAG_SHOW_UI
+            )
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onDestroy() {
@@ -169,8 +185,8 @@ class MainActivity : Activity() {
         val fx = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(6)) }
         bassLabel = label("🔊 BASS BOOST", 16f, red, true)
         fx.addView(bassLabel)
-        val prefs = getSharedPreferences("bass", MODE_PRIVATE)
-        val bassSeek = SeekBar(this).apply { max = 1000; progress = prefs.getInt("bass", 700) }
+        val prefs = getSharedPreferences("bass_quality_v2", MODE_PRIVATE)
+        val bassSeek = SeekBar(this).apply { max = 1000; progress = prefs.getInt("bass", 450) }
         bassLabel.text = "🔊 BASS BOOST  ${bassSeek.progress / 10}%"
         bassSeek.setOnSeekBarChangeListener(simpleSeek { v ->
             bassLabel.text = "🔊 BASS BOOST  ${v / 10}%"
@@ -181,8 +197,9 @@ class MainActivity : Activity() {
 
         val presetRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val presets = listOf(
-            "BASS MAX" to intArrayOf(1500, 1200, 400, 0, 300),
-            "BALANCED" to intArrayOf(600, 400, 200, 200, 400),
+            "QUALITY BASS" to intArrayOf(600, 400, 0, 200, 300),
+            "DEEP BASS" to intArrayOf(900, 700, 100, 0, 200),
+            "BALANCED" to intArrayOf(400, 300, 100, 200, 300),
             "VOCAL" to intArrayOf(0, 200, 800, 600, 200),
             "TREBLE" to intArrayOf(-200, 0, 200, 800, 1200)
         )
@@ -198,7 +215,8 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             val nameTv = label(bandNames[i], 11f, Color.LTGRAY)
             row.addView(nameTv, LinearLayout.LayoutParams(dp(52), -2))
-            val sb = SeekBar(this).apply { max = 3000; progress = prefs.getInt("eq$i", 1500) }
+            val eqDefaults = intArrayOf(2100, 1900, 1500, 1700, 1800)
+            val sb = SeekBar(this).apply { max = 3000; progress = prefs.getInt("eq$i", eqDefaults[i]) }
             val valTv = label("${(sb.progress - 1500) / 100}dB", 11f, Color.WHITE)
             sb.setOnSeekBarChangeListener(simpleSeek { v ->
                 valTv.text = "${(v - 1500) / 100}dB"
@@ -212,7 +230,7 @@ class MainActivity : Activity() {
         }
 
         fx.addView(label("Virtualizer (වටේ සද්දේ)", 13f, Color.LTGRAY).apply { setPadding(0, dp(8), 0, 0) })
-        val virtSeek = SeekBar(this).apply { max = 1000; progress = prefs.getInt("virt", 400) }
+        val virtSeek = SeekBar(this).apply { max = 1000; progress = prefs.getInt("virt", 250) }
         virtSeek.setOnSeekBarChangeListener(simpleSeek { v ->
             prefs.edit().putInt("virt", v).apply()
             runCatching { virtualizer?.setStrength(v.toShort()) }
@@ -220,7 +238,7 @@ class MainActivity : Activity() {
         fx.addView(virtSeek)
 
         fx.addView(label("Loudness (සද්දේ වැඩි කරන්න)", 13f, Color.LTGRAY))
-        val loudSeek = SeekBar(this).apply { max = 1000; progress = prefs.getInt("loud", 300) }
+        val loudSeek = SeekBar(this).apply { max = 1000; progress = prefs.getInt("loud", 100) }
         loudSeek.setOnSeekBarChangeListener(simpleSeek { v ->
             prefs.edit().putInt("loud", v).apply()
             runCatching { loudness?.setTargetGain(v) }
@@ -289,11 +307,11 @@ class MainActivity : Activity() {
 
     private fun setupEffects(sessionId: Int) {
         releaseEffects()
-        val prefs = getSharedPreferences("bass", MODE_PRIVATE)
+        val prefs = getSharedPreferences("bass_quality_v2", MODE_PRIVATE)
         runCatching {
             bassBoost = BassBoost(0, sessionId).apply {
                 enabled = true
-                setStrength(prefs.getInt("bass", 700).toShort())
+                setStrength(prefs.getInt("bass", 450).toShort())
             }
         }
         runCatching {
@@ -301,7 +319,8 @@ class MainActivity : Activity() {
                 enabled = true
                 val bands = minOf(numberOfBands.toInt(), 5)
                 for (i in 0 until bands) {
-                    val level = (prefs.getInt("eq$i", 1500) - 1500).toShort()
+                    val eqDefaults = intArrayOf(2100, 1900, 1500, 1700, 1800)
+                    val level = (prefs.getInt("eq$i", eqDefaults[i]) - 1500).toShort()
                     val range = bandLevelRange
                     setBandLevel(i.toShort(), level.coerceIn(range[0], range[1]))
                 }
@@ -310,13 +329,13 @@ class MainActivity : Activity() {
         runCatching {
             virtualizer = Virtualizer(0, sessionId).apply {
                 enabled = true
-                setStrength(prefs.getInt("virt", 400).toShort())
+                setStrength(prefs.getInt("virt", 250).toShort())
             }
         }
         runCatching {
             loudness = LoudnessEnhancer(sessionId).apply {
                 enabled = true
-                setTargetGain(prefs.getInt("loud", 300))
+                setTargetGain(prefs.getInt("loud", 100))
             }
         }
     }
@@ -334,7 +353,7 @@ class MainActivity : Activity() {
     }
 
     private fun applyPreset(levels: IntArray, bassSeek: SeekBar) {
-        val prefs = getSharedPreferences("bass", MODE_PRIVATE)
+        val prefs = getSharedPreferences("bass_quality_v2", MODE_PRIVATE)
         for (i in levels.indices) {
             val progress = (levels[i] + 1500).coerceIn(0, 3000)
             eqSliders.getOrNull(i)?.progress = progress
@@ -343,10 +362,10 @@ class MainActivity : Activity() {
             applyEqBand(i, levels[i].toShort())
         }
         val bass = when {
-            levels[0] >= 1200 -> 1000
-            levels[0] >= 500 -> 700
-            levels[0] >= 0 -> 400
-            else -> 200
+            levels[0] >= 900 -> 650
+            levels[0] >= 500 -> 450
+            levels[0] >= 0 -> 300
+            else -> 150
         }
         bassSeek.progress = bass
         bassLabel.text = "🔊 BASS BOOST  ${bass / 10}%"
