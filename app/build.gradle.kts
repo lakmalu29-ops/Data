@@ -5,10 +5,10 @@ plugins {
 }
 val runNum = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toIntOrNull() ?: 1
 android {
-    namespace = "com.dilee.bassplayer"
+    namespace = "com.dilee.b312ctrl"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.dilee.bassplayer"
+        applicationId = "com.dilee.b312ctrl"
         minSdk = 24
         targetSdk = 35
         versionCode = runNum + 1
